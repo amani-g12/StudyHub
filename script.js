@@ -926,6 +926,7 @@ function showCourseDetails(course) {
                     <span>Name</span>
                     <span>Grade</span>
                     <span>Weight</span>
+                    <span></span>
                 </div>
     
                 <div id="course-assignment-list"></div>
@@ -1269,9 +1270,26 @@ function renderCourseGrades(course) {
             <span>${assignment.name}</span>
             <span>${assignment.gradeEarned != null ? assignment.gradeEarned + "%" : "-"}</span>
             <span>${assignment.weight}%</span>
+            <button class="edit-grade-item">
+                <img
+                    src="images/edit-icon.svg"
+                    data-light="images/edit-icon.svg"
+                    data-dark="images/edit-icon-white.svg"
+                    alt="Edit"
+                >
+            </button>
         `;
 
         assignmentList.appendChild(assignmentElement);
+
+        updateThemeIcons(document.documentElement.classList.contains("dark-mode") ? "dark": "light");
+        
+
+        const editGradeButton = assignmentElement.querySelector(".edit-grade-item");
+
+        editGradeButton.addEventListener("click", function(){
+            showAssignmentForm(assignment, course);
+        })
     }
 
 
@@ -1286,12 +1304,28 @@ function renderCourseGrades(course) {
             <span>${exam.name}</span>
             <span>${exam.gradeEarned != null ? exam.gradeEarned + "%" : "-"}</span>
             <span>${exam.weight}%</span>
+            <button class="edit-grade-item">
+                <img
+                    src="images/edit-icon.svg"
+                    data-light="images/edit-icon.svg"
+                    data-dark="images/edit-icon-white.svg"
+                    alt="Edit"
+                >
+            </button>
         `;
 
         assignmentList.appendChild(examElement);
-    }
 
+        updateThemeIcons(document.documentElement.classList.contains("dark-mode") ? "dark": "light");
+
+        const editGradeButton = examElement.querySelector(".edit-grade-item");
+
+        editGradeButton.addEventListener("click", function(){
+            showExamForm(exam, course);
+        })
+    }
 }
+
 
 function renderExtraMarks(course) {
     const extraMarksList = document.getElementById("extra-marks-list");
@@ -1790,7 +1824,6 @@ function showAssignmentForm(assignmentToEdit = null) {
 
         localStorage.setItem("assignments", JSON.stringify(assignments));
         closeModal();
-        showAssignments();
 
         });
 }
@@ -2532,7 +2565,6 @@ function showExamForm(examToEdit = null) { /*optional parameter, when we do send
 
         localStorage.setItem("exams", JSON.stringify(exams));
         closeModal();
-        showCalendar();
 
         });
 }

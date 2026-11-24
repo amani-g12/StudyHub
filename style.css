@@ -179,7 +179,8 @@ body {
 .delete-task,
 .edit-exam,
 .delete-exam,
-.delete-extra-mark {
+.delete-extra-mark,
+.edit-grade-item {
     border: none;
     background-color: transparent;
     cursor: pointer;
@@ -194,6 +195,7 @@ body {
 .delete-task img,
 .edit-task img,
 .edit-exam img,
+.edit-grade-item img,
 .delete-exam img,
 .delete-extra-mark img,
 .theme-toggle img{
@@ -209,6 +211,7 @@ body {
 .delete-task:hover,
 .edit-task:hover,
 .edit-exam:hover,
+.edit-grade-item:hover,
 .delete-exam:hover,
 .delete-extra-mark:hover {
     background-color: var(--border);
@@ -587,46 +590,71 @@ body.modal-open {
 
 /* COURSE GRADES */
 
+/* COURSE HEADER */
+
 .course-header {
-    margin: 10px 0 30px;
-    padding-left: 18px;
+    margin: 15px 0 30px;
+    padding: 8px 0 8px 18px;
     border-left: 5px solid var(--course-color);
 }
 
 .course-header-code {
     display: block;
-    margin-bottom: 4px;
-
-    font-size: 0.95rem;
-    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     color: var(--course-color);
 }
 
 .course-header h2 {
     margin: 0;
     font-size: 2rem;
+    font-weight: 700;
     color: var(--text-primary);
 }
+
+
+/* ASSIGNMENTS AND EXAMS TABLE */
 
 .course-grade-header,
 .course-grade-item {
     display: grid;
-    grid-template-columns: 1fr 100px 100px;
+    grid-template-columns: minmax(0, 1fr) 90px 90px 45px;
     align-items: center;
+    gap: 12px;
 }
 
 .course-grade-header {
-    font-weight: bold;
-    padding: 10px 15px;
+    padding: 12px 15px;
     border-bottom: 2px solid var(--course-color);
 
+    font-size: 0.85rem;
+    font-weight: 700;
     color: var(--text-secondary);
 }
 
 .course-grade-item {
-    padding: 12px 15px;
+    min-height: 52px;
+    padding: 10px 15px;
     border-bottom: 1px solid var(--border);
+
+    font-size: 0.95rem;
+    color: var(--text-primary);
+
+    transition: background-color 0.2s ease;
 }
+
+.course-grade-item:last-child {
+    border-bottom: none;
+}
+
+.course-grade-item:hover {
+    background-color: var(--surface-subtle);
+}
+
+
+/* ALIGNMENT */
 
 .course-grade-header span:nth-child(2),
 .course-grade-header span:nth-child(3),
@@ -635,36 +663,76 @@ body.modal-open {
     text-align: right;
 }
 
+.course-grade-item span:first-child {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+
+/* EDIT BUTTON */
+
+.edit-grade-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+    border-radius: 7px;
+    transition: background-color 0.2s ease;
+}
+
+.edit-grade-item img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+
+/* ASSIGNMENTS AND EXTRA MARKS CARDS */
+
 .course-assignments,
 .extra-marks {
     background-color: var(--surface);
     border: 1px solid var(--border);
     border-top: 3px solid var(--course-color);
     border-radius: 12px;
-    padding: 20px;
-    margin-top: 20px;
+
+    padding: 22px;
+    margin-top: 22px;
+
     box-shadow: var(--shadow);
 }
 
-/* EXTRA MARKS */
 
-.extra-marks-list {
-    display: flex;
-    flex-direction: column;
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 600px) {
+    .course-header h2 {
+        font-size: 1.6rem;
+    }
+
+    .course-assignments,
+    .extra-marks {
+        padding: 14px;
+    }
+
+    .course-grade-header,
+    .course-grade-item {
+        grid-template-columns: minmax(0, 1fr) 65px 65px 35px;
+        gap: 6px;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .course-grade-header {
+        font-size: 0.75rem;
+    }
+
+    .course-grade-item {
+        font-size: 0.85rem;
+    }
 }
-
-.extra-mark-item {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 15px;
-
-    padding: 12px 5px;
-    border-bottom: 1px solid var(--border);
-}
-
-
-
 
 
 
