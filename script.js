@@ -68,17 +68,13 @@ document.addEventListener("DOMContentLoaded", initializeTheme);
 
 // STORAGE/DEMO DATA
 
+function getDemoDate(daysFromToday) {
+    const date = new Date();
+    date.setDate(date.getDate() + daysFromToday);
+    return date.toLocaleDateString("en-CA"); // YYYY-MM-DD
+}
+
 function demoData() {
-
-    function getDemoDate(daysFromToday) {
-
-        const date = new Date();
-
-        date.setDate(date.getDate() + daysFromToday);
-
-        return date.toISOString().split("T")[0];
-    }
-
 
     const defaultCourses = [
         {
@@ -459,6 +455,11 @@ function demoData() {
     ];
 
 
+    for (const item of [...defaultAssignments, ...defaultExams, ...defaultTasks]) {
+        const itemDate = new Date(item.dueDate || item.date);
+        item.demoOffset = Math.round((itemDate - new Date(getDemoDate(0))) / 86400000);
+    }
+
 
     return {
         courses: defaultCourses,
@@ -495,6 +496,13 @@ if (localStorage.getItem("studyHubInitialized") === null &&
         localStorage.setItem("tasks", JSON.stringify(tasks));
 
         localStorage.setItem("studyHubInitialized", "true");
+}
+
+for (const item of [...assignments, ...exams, ...tasks]) {
+    if (item.demoOffset === undefined) continue; // user's own item
+
+    const dateKey = "date" in item ? "date" : "dueDate";
+    item[dateKey] = getDemoDate(item.demoOffset);
 }
 
 
@@ -577,9 +585,33 @@ calendarLink.addEventListener("click", function(event){
 });
 
 
+function rememberPage(page) {
+    history.replaceState(null, "", "#" + page);
+}
+
+function refreshView() {
+    const [page, id] = location.hash.slice(1).split("/");
+
+    if (page === "courses") {
+        showCourses();
+    } else if (page === "course") {
+        const course = courses.find(c => c.id === Number(id));
+        course ? showCourseDetails(course) : showCourses();
+    } else if (page === "assignments") {
+        showAssignments();
+    } else if (page === "calendar") {
+        showCalendar();
+    } else {
+        showDashboard();
+    }
+}
 
 
 function showDashboard() {
+
+    rememberPage("dashboard");
+
+
     mainContent.innerHTML = `
     
         <h2>Dashboard</h2>
@@ -609,6 +641,9 @@ function showDashboard() {
 }
 
 function showAssignments() {
+
+    rememberPage("assignments");
+
     mainContent.innerHTML = `
 
     <h2>Assignments</h2>
@@ -704,6 +739,8 @@ function showAssignments() {
 
 function showCourses() {
 
+    rememberPage("courses");
+
     mainContent.innerHTML = `
     
         <h2>Courses</h2>
@@ -725,6 +762,9 @@ function showCourses() {
 }
 
 function showCalendar() {
+
+    rememberPage("calendar");
+
     mainContent.innerHTML = `
         <h2>Calendar</h2>
 
@@ -763,11 +803,13 @@ function showCalendar() {
     const nextMonthButton = document.getElementById("next-month");
 
     previousMonthButton.addEventListener("click", function() {
+        currentCalendarDate.setDate(1); // avoids skipping short months
         currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
         renderCalendar();
     });
 
     nextMonthButton.addEventListener("click", function(){
+        currentCalendarDate.setDate(1); // avoids skipping short months
         currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
         renderCalendar();
     });
@@ -863,6 +905,8 @@ function renderCourses() {
 }
 
 function showCourseDetails(course) {
+
+    rememberPage("course/" + course.id);
 
     mainContent.innerHTML = `
     
@@ -966,7 +1010,6 @@ function showCourseDetails(course) {
     renderExtraMarks(course);
 }
 
-
 function showCourseForm(courseToEdit = null) {
 
     openModal(`
@@ -1058,6 +1101,19 @@ function showCourseForm(courseToEdit = null) {
         }
 
         if (courseToEdit) {
+
+            const oldCode = courseToEdit.code;
+
+            for (const list of [assignments, exams, tasks, extraMarks]) {
+                for (const item of list) {
+                    if (item.course === oldCode) item.course = code;
+                }
+            }
+
+            localStorage.setItem("assignments", JSON.stringify(assignments));
+            localStorage.setItem("exams", JSON.stringify(exams));
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            localStorage.setItem("extraMarks", JSON.stringify(extraMarks));
 
             courseToEdit.code = code;
             courseToEdit.name = name;
@@ -1151,7 +1207,6 @@ function showExtraMarkForm(course) {
     });
 }
 
-
 function getCourseGradeData (course) {
 
     const courseAssignments = assignments.filter(function(assignment) {
@@ -1196,7 +1251,6 @@ function getCourseGradeData (course) {
     };
 
 }
-
 
 function renderCourseGrades(course) {
 
@@ -1326,7 +1380,6 @@ function renderCourseGrades(course) {
     }
 }
 
-
 function renderExtraMarks(course) {
     const extraMarksList = document.getElementById("extra-marks-list");
 
@@ -1387,8 +1440,6 @@ function renderExtraMarks(course) {
 
     }
 }
-
-
 
 function getCourseColor () {
     const usedColours = courses.map(function(course) {
@@ -1608,6 +1659,7 @@ function renderAssignments(){
             }
 
             localStorage.setItem("assignments", JSON.stringify(assignments));
+            renderAssignments();
         });
 
 
@@ -1703,7 +1755,6 @@ function showAssignmentForm(assignmentToEdit = null) {
                     value="${assignmentToEdit ? assignmentToEdit.weight : ""}"
                     placeholder="e.g. 5"
                     min="0"
-                    max="100"
                     step="any"
                 >
             </div>
@@ -1716,7 +1767,6 @@ function showAssignmentForm(assignmentToEdit = null) {
                     value="${assignmentToEdit && assignmentToEdit.gradeEarned != null ? assignmentToEdit.gradeEarned : ""}"
                     placeholder="e.g. 67"
                     min="0"
-                    max="100"
                     step="any"
                 >
             </div>
@@ -1789,12 +1839,20 @@ function showAssignmentForm(assignmentToEdit = null) {
             return;
         }
 
-        if (gradeEarned !== "" && (Number(gradeEarned) < 0 || Number(gradeEarned) > 100)){
-            alert("Grade must be between 0 and 100.");
+        if (gradeEarned !== "" && Number(gradeEarned) < 0) {
+            alert("Grade can't be negative.");
+            return;
+        }
+
+        if (Number(gradeEarned) > 100 &&
+            !confirm(`You entered ${gradeEarned}%, which is over 100%. Save it anyway?`)) {
             return;
         }
 
         if(assignmentToEdit) {
+
+            if (assignmentToEdit.dueDate !== dueDate) delete assignmentToEdit.demoOffset;
+
             assignmentToEdit.name = name;
             assignmentToEdit.course = course;
             assignmentToEdit.dueDate = dueDate;
@@ -1824,6 +1882,8 @@ function showAssignmentForm(assignmentToEdit = null) {
 
         localStorage.setItem("assignments", JSON.stringify(assignments));
         closeModal();
+
+        refreshView();
 
         });
 }
@@ -2116,6 +2176,8 @@ function showTaskForm(taskToEdit = null) {
 
         if (taskToEdit) {
 
+            if (taskToEdit.dueDate !== dueDate) delete taskToEdit.demoOffset;
+
             taskToEdit.course = course;
             taskToEdit.dueDate = dueDate;
             taskToEdit.description = description;
@@ -2340,7 +2402,7 @@ function showAssignmentDetails (assignment) {
                     >
                 </button>
 
-                <button class="delete-assignment" id="delete-assignment>
+                <button class="delete-assignment" id="delete-assignment">
                     <img
                         src="images/delete-icon.svg"
                         data-light="images/delete-icon.svg"
@@ -2460,7 +2522,6 @@ function showExamForm(examToEdit = null) { /*optional parameter, when we do send
                         value="${examToEdit ? examToEdit.weight : ""}"
                         placeholder="e.g. 25"
                         min="0"
-                        max="100"
                         step="any"
                     >
                 </div>
@@ -2473,7 +2534,6 @@ function showExamForm(examToEdit = null) { /*optional parameter, when we do send
                         value="${examToEdit && examToEdit.gradeEarned != null ? examToEdit.gradeEarned : ""}"
                         placeholder="e.g. 80"
                         min="0"
-                        max="100"
                         step="any"
                     >
                 </div>
@@ -2533,12 +2593,20 @@ function showExamForm(examToEdit = null) { /*optional parameter, when we do send
             return;
         }
 
-        if (gradeEarned !== "" && (Number(gradeEarned) < 0 || Number(gradeEarned) > 100)){
-            alert("Grade must be between 0 and 100.");
+        if (gradeEarned !== "" && Number(gradeEarned) < 0) {
+            alert("Grade can't be negative.");
+            return;
+        }
+
+        if (Number(gradeEarned) > 100 &&
+            !confirm(`You entered ${gradeEarned}%, which is over 100%. Save it anyway?`)) {
             return;
         }
 
         if (examToEdit) {
+
+            if (examToEdit.date !== date) delete examToEdit.demoOffset;
+
             examToEdit.name = name;
             examToEdit.course = course;
             examToEdit.date = date;
@@ -2565,6 +2633,8 @@ function showExamForm(examToEdit = null) { /*optional parameter, when we do send
 
         localStorage.setItem("exams", JSON.stringify(exams));
         closeModal();
+
+        refreshView();
 
         });
 }
@@ -2685,4 +2755,4 @@ function showExamDetails (exam) {
 }
 
 
-showDashboard();
+refreshView();
