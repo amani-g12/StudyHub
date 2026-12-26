@@ -1,4 +1,5 @@
 import { mainContent } from "../dom.js";
+import { syncToGoogleCalendar } from "../google-calendar.js";
 import { rememberPage } from "../router.js";
 import { state } from "../state.js";
 import { showAssignmentDetails } from "./assignments.js";
@@ -33,6 +34,7 @@ export function showCalendar() {
             <div class="calendar-grid" id="calendar-grid"></div>
 
             <button class="add-exam-button" id="add-exam-button">+ Add Exam</button>
+            <button class="add-exam-button" id="google-sync-button">Sync to Google Calendar</button>
         </div>
     `;
 
@@ -40,6 +42,12 @@ export function showCalendar() {
 
     addExamButton.addEventListener("click", function() {
         showExamForm();
+    });
+
+    const syncButton = document.getElementById("google-sync-button");
+
+    syncButton.addEventListener("click", function() {
+        syncToGoogleCalendar(syncButton);
     });
 
     renderCalendar();
