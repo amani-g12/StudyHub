@@ -1,61 +1,104 @@
 # StudyHub
-
-StudyHub is a student productivity web app that I built to make managing university life a little less overwhelming.
-
-As a university student, I wanted one place where I could keep track of my courses, assignments, exams, smaller study tasks, and grades instead of having everything spread across different apps and notes. StudyHub started as a way to solve that problem for myself, and has grown into an ongoing project where I can practice building a real application from the ground up.
-
+ 
+A web app for organizing courses, keeping track of upcoming work and monitoring grades throughout the semester.
+ 
+**Open demo:** https://amani-g12.github.io/StudyHub/
+ 
+## Why I built it
+ 
+In first year I jumped between different places to keep track of assignments, tasks and exams, and pulled out a calculator whenever I wanted to know how I was doing in a course. I wanted one place to see what's coming up and understand my progress.
+ 
 ## Features
+ 
+- Organize courses, each with its own colour
+- Track assignments, tasks and exams
+- Filter assignments by course, status and priority
+- See your grade so far, marks earned and remaining course weight
+- Add bonus marks, and record grades over 100% 
+- View assignments and exams on a monthly calendar
+- Sync assignments and exams to Google Calendar
+- Light and dark mode
+ 
+## Screenshots
+ 
+### Course grade summary
+![Course grade summary](screenshots/course.png)
+ 
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+ 
+### Calendar
+![StudyHub calendar](screenshots/calendar.png)
+ 
+### Google Calendar sync
+![Events synced to Google Calendar](screenshots/google-calendar.png)
+ 
+## Built with
+ 
+- HTML, CSS and JavaScript (ES modules), with no framework
+- `localStorage` for saving data
+- Google Identity Services and the Google Calendar API
+ 
+## How to use it
+ 
+There are two ways. It's up to you.
+ 
+### Option 1: Use it online (easiest)
+ 
+Open **https://amani-g12.github.io/StudyHub/**. There is nothing to download or install.
+ 
+### Option 2: Run your own copy
+ 
+This is for people who want to look at the code or change it. You'll need [Python](https://www.python.org/downloads/) installed.
+ 
+1. On this page, click the green **Code** button, then **Download ZIP**, and unzip it. (Can also clone the repository if you use Git)
+2. Open a terminal (Command Prompt on Windows) in the folder that contains `index.html`.
+3. Type this and press Enter:
+   ```
+   python -m http.server 8000
+   ```
+   If that doesn't work, try `python3` or `py` in place of `python`.
+4. Open `http://localhost:8000` in your browser. Keep the terminal open while you use the app.
+ 
+Opening `index.html` by double-clicking it won't work.
 
-- **Dashboard** — View upcoming assignments, exams, and tasks at a glance.
-
-- **Course Management** — Add, edit, delete, and organize courses with custom colors.
-
-- **Assignment Tracking** — Keep track of assignment due dates, priorities, grades, and course weight.
-
-- **Exam Tracking** — Record upcoming exams, their dates, times, locations, and weight.
-
-- **Task Management** — Create smaller study tasks, organized by date, and mark them as completed.
-
-- **Grade Tracking** — Automatically calculate your current grade based on completed assignments and exams.
-
-- **Calendar** — View academic deadlines and events in one place.
-
-- **Local Storage** — StudyHub data gets saved directly in the browser so it persists between sessions.
-
-
-### Built With
-
-- HTML
-- CSS
-- JavaScript
-- Browser Local Storage
-- Git & GitHub 
-
-
-## Why I Built It
-
-I wanted to build something that I could actually use throughout university while strengthening my skills in front-end development and JavaScript.
-
-Rather than following a tutorial for a simple to-do list, I wanted StudyHub to grow into a more complete application with multiple interconnected features, persistent data, and a focus on solving problems I actually encounter as a student.
-
-StudyHub is also a learning experience that evolves as I use it. As I continue using it throughout university, I notice new things that could be improved or features that would make it more useful. I use those ideas to guide what I build next, allowing the application to grow alongside my own needs and understanding of development.
-
-With each new feature, I'm continuing to practice JavaScript logic, DOM manipulation, data management, UI design, and structuring a larger application with multiple features that interact with each other.
-
-
-## Future Plans
-
-StudyHub is an ongoing personal project.  Some features I plan to explore include:
-
-- Google Calendar integration
-
-- Mobile application support
-
-- Syncing data between desktop and mobile devices
-
-- More detailed grade and academic progress tracking
-
-
-## Live Demo
-
-StudyHub: https://amani-g12.github.io/StudyHub/ 
+## Getting started
+ 
+1. StudyHub opens with sample courses so you can explore. Delete the sample assignments, exams, tasks and courses when you're ready. Deleting a course does not delete its work, so remove that separately.
+2. Add your courses on the **Courses** page.
+3. Add assignments on the **Assignments** page, exams on the **Calendar** page and tasks on the **Dashboard**.
+4. Enter your grades as you get them, then click a course to see how you're doing.
+ 
+## Google Calendar sync
+ 
+Click **Sync to Google Calendar** on the Calendar page. Events are added to a separate "StudyHub" calendar.
+ 
+- Syncing is manual and one-way, from StudyHub to Google Calendar
+- Each course keeps its own colour in Google Calendar, using event labels
+- Exams are assumed to last 2 hours
+- Access may be limited while the app is not verified by Google
+ 
+To use your own Google Cloud project:
+ 
+1. Enable the Google Calendar API.
+2. Create an OAuth client ID for a web application.
+3. Add your site's address under **Authorized JavaScript origins**.
+4. Set `GOOGLE_CLIENT_ID` and `TIME_ZONE` at the top of `js/google-calendar.js`.
+ 
+## Project structure
+ 
+```
+js/
+├── main.js              entry point and navigation
+├── state.js             saved data
+├── demo.js              sample data
+├── router.js            keeps you on the current page
+├── google-calendar.js   sync logic, client ID and time zone
+├── modal.js, theme.js, utils.js, dom.js
+└── views/               one file per screen or feature
+```
+ 
+## Data and privacy
+ 
+Your courses and grades are saved in your browser's `localStorage`. There is no StudyHub server. If you sync, assignment and exam details are sent to your Google Calendar.
+ 
