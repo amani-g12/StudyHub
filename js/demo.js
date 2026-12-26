@@ -13,7 +13,7 @@ export function demoData() {
             id: 2,
             code: "ENG 1112",
             name: "Technical Report Writing",
-            color: "#9f45bf"
+            color: "#9E69AF"
         },
         {
             id: 3,

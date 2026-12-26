@@ -126,7 +126,7 @@ export function showExtraMarkForm(course) {
             <input type="text" id="extra-mark-name">
 
             <label>Extra Marks (%)</label>
-            <input type="number" id="extra-mark-value">
+            <input type="number" id="extra-mark-value" step="any">
 
             <button type="submit" class="save-extra-mark-button">
                 Add Extra Mark
